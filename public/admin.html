@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم البائع | الطلبات</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-box { max-width: 900px; margin: 3rem auto; padding: 1.5rem; background: #1e293b; border-radius: 12px; }
+        .login-box { max-width: 400px; margin: 5rem auto; text-align: center; }
+        .login-box input { width: 100%; padding: 0.8rem; margin: 1rem 0; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; }
+        .order-card { background: #0f172a; padding: 1.2rem; border-radius: 10px; margin-bottom: 1rem; border-right: 4px solid #22c55e; }
+        .order-header { display: flex; justify-content: space-between; margin-bottom: 0.8rem; color: #22c55e; font-weight: bold; }
+        .order-items { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #334155; font-size: 0.95rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">STRIKE <span>ADMIN</span> 🛠️</div>
+        <a href="index.html" class="cta-btn" style="padding: 0.4rem 1rem;">العودة للمتجر</a>
+    </header>
+
+    <!-- شاشة تسجيل دخول البائع -->
+    <div id="login-section" class="admin-box login-box">
+        <h2>دخول لوحة تحكم البائع</h2>
+        <input type="password" id="admin-pass" placeholder="أدخل كلمة المرور ">
+        <button onclick="loadOrders()" class="cta-btn" style="width: 100%; border: none; cursor: pointer;">دخول</button>
+        <p id="error-msg" style="color: #ef4444; margin-top: 0.8rem;"></p>
+    </div>
+
+    <!-- شاشة عرض الطلبات -->
+    <div id="orders-section" class="admin-box hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2>الطلبات الواردة (<span id="orders-count">0</span>)</h2>
+            <button onclick="loadOrders()" class="add-btn">تحديث الطلبات 🔄</button>
+        </div>
+        <div id="orders-list"></div>
+    </div>
+
+    <script>
+        async function loadOrders() {
+            const password = document.getElementById('admin-pass').value;
+            const res = await fetch('/api/admin/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+
+            if (!res.ok) {
+                document.getElementById('error-msg').textContent = 'كلمة المرور غير صحيحة!';
+                return;
+            }
+
+            const orders = await res.json();
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('orders-section').classList.remove('hidden');
+            document.getElementById('orders-count').textContent = orders.length;
+
+            const list = document.getElementById('orders-list');
+            if (orders.length === 0) {
+                list.innerHTML = '<p style="color:#94a3b8;">لا توجد طلبات مسجلة حتى الآن.</p>';
+                return;
+            }
+
+            list.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <span>طلب رقم #${order.orderId}</span>
+                        <span>${order.date}</span>
+                    </div>
+                    <p><strong>العميل:</strong> ${order.customerName} | <strong>الموبايل:</strong> ${order.customerPhone}</p>
+                    <p><strong>العنوان:</strong> ${order.customerAddress}</p>
+                    <div class="order-items">
+                        <strong>المنتجات المطلوبة:</strong>
+                        <ul>
+                            ${order.items.map(i => `<li>${i.name} — مقاس (${i.size}) — ${i.price} ج.م</li>`).join('')}
+                        </ul>
+                        <p style="color:#22c55e; font-weight:bold; margin-top:0.5rem;">الإجمالي: ${order.total} ج.م</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
