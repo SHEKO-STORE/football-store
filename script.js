@@ -1,4 +1,34 @@
-let products = [];
+const products = [
+    {
+        id: 1,
+        name: "Air Zoom White Lightning",
+        description: "تصميم أبيض انسيابي بلمسات نيون صفراء، خفيف الوزن للسرعة العالية.",
+        price: 850,
+        image: "images/shoe-white.jpg"
+    },
+    {
+        id: 2,
+        name: "Air Zoom Black & Gold Edition",
+        description: "إصدار أسود فاخر بشعار ذهبي وتفاصيل برق بيضاء، ثبات مثالي.",
+        price: 900,
+        image: "images/shoe-black.jpg"
+    },
+    {
+        id: 3,
+        name: "Air Zoom Electric Blue",
+        description: "أزرق ملكي بتفاصيل برق نيون ونعل مريح للملاعب الخماسية والنجيل.",
+        price: 850,
+        image: "images/shoe-blue.jpg"
+    },
+    {
+        id: 4,
+        name: "Air Zoom Solar Orange",
+        description: "لون برتقالي ناري بشعار كحلي، تحكم فائق بالكرة وتسديدات دقيقة.",
+        price: 880,
+        image: "images/shoe-orange.jpg"
+    }
+];
+
 let cart = [];
 
 const productsGrid = document.getElementById('products-grid');
@@ -10,18 +40,7 @@ const cartCount = document.getElementById('cart-count');
 const totalPriceEl = document.getElementById('total-price');
 const checkoutForm = document.getElementById('checkout-form');
 
-// 1. جلب المنتجات من السيرفر (server.js)
-async function loadProducts() {
-    try {
-        const res = await fetch('/api/products');
-        products = await res.json();
-        renderProducts();
-    } catch (err) {
-        productsGrid.innerHTML = '<p style="color:#ef4444;">حدث خطأ أثناء تحميل المنتجات. تأكد من تشغيل السيرفر.</p>';
-    }
-}
-
-// 2. عرض المنتجات في الصفحة
+// عرض المنتجات مباشرة
 function renderProducts() {
     productsGrid.innerHTML = products.map(product => `
         <div class="product-card">
@@ -45,7 +64,6 @@ function renderProducts() {
     `).join('');
 }
 
-// 3. إضافة منتج للسلة
 function addToCart(productId) {
     const product = products.find(p => p.id === productId);
     const size = document.getElementById(`size-${productId}`).value;
@@ -61,13 +79,11 @@ function addToCart(productId) {
     updateCartUI();
 }
 
-// 4. حذف منتج من السلة
 function removeFromCart(cartItemId) {
     cart = cart.filter(item => item.cartItemId !== cartItemId);
     updateCartUI();
 }
 
-// 5. تحديث واجهة السلة
 function updateCartUI() {
     cartCount.textContent = cart.length;
     
@@ -94,45 +110,24 @@ function updateCartUI() {
     totalPriceEl.textContent = total;
 }
 
-// فتح وغلق نافذة السلة
 cartBtn.addEventListener('click', () => cartModal.classList.remove('hidden'));
 closeCart.addEventListener('click', () => cartModal.classList.add('hidden'));
 
-// 6. إرسال الطلب الحقيقي إلى السيرفر (server.js) ليظهر في لوحة الأدمن
-checkoutForm.addEventListener('submit', async (e) => {
+// تأكيد الطلب للنسخة التجريبية (Demo)
+checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
     if (cart.length === 0) {
         alert('السلة فارغة! اختر كوتشي أولاً.');
         return;
     }
 
-    const orderData = {
-        customerName: document.getElementById('customer-name').value,
-        customerPhone: document.getElementById('customer-phone').value,
-        customerAddress: document.getElementById('customer-address').value,
-        items: cart,
-        total: Number(totalPriceEl.textContent)
-    };
-
-    try {
-        const res = await fetch('/api/orders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(orderData)
-        });
-        const result = await res.json();
-        
-        if (res.ok) {
-            alert(`تم استلام طلبك بنجاح! رقم الطلب: #${result.orderId}`);
-            cart = [];
-            updateCartUI();
-            checkoutForm.reset();
-            cartModal.classList.add('hidden');
-        }
-    } catch (err) {
-        alert('فشل إرسال الطلب، تأكد من اتصال السيرفر.');
-    }
+    const orderId = Math.floor(1000 + Math.random() * 9000);
+    alert(`تم استلام طلبك التجريبي بنجاح!\nرقم الطلب: #${orderId}\nالإجمالي: ${totalPriceEl.textContent} ج.م`);
+    
+    cart = [];
+    updateCartUI();
+    checkoutForm.reset();
+    cartModal.classList.add('hidden');
 });
 
-// تشغيل جلب المنتجات من السيرفر عند فتح الصفحة
-loadProducts();
+renderProducts();
