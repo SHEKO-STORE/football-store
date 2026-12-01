@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHEKO STORE | متجر أحذية كرة القدم</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- الشريط العلوي -->
+    <header>
+        <div class="logo">SHEKO <span>STORE</span> ⚽</div>
+        <nav>
+            <a href="#products">التشكيلة</a>
+            <button id="cart-btn" class="cart-btn">
+                🛒 السلة (<span id="cart-count">0</span>)
+            </button>
+        </nav>
+    </header>
+
+    <!-- الواجهة الترحيبية -->
+    <section class="hero">
+        <h1>سيطر على الملعب بأحدث إصدارات Air Zoom</h1>
+        <p>خفة، ثبات، وتحكم استثنائي في كل لمسة. اختر لونك المفضل واطلب الآن.</p>
+        <a href="#products" class="cta-btn">تسوق الآن</a>
+    </section>
+
+    <!-- قسم المنتجات -->
+    <main id="products" class="container">
+        <h2 class="section-title">أحدث الموديلات المتوفرة</h2>
+        <div id="products-grid" class="products-grid">
+            <!-- يتم تحميل المنتجات تلقائياً من السيرفر هنا -->
+        </div>
+    </main>
+
+    <!-- نافذة سلة المشتريات وإتمام الطلب -->
+    <div id="cart-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>سلة المشتريات</h3>
+                <button id="close-cart" class="close-btn">&times;</button>
+            </div>
+            
+            <div id="cart-items" class="cart-items">
+                <!-- عناصر السلة -->
+            </div>
+
+            <div class="cart-total">
+                الإجمالي: <span id="total-price">0</span> ج.م
+            </div>
+
+            <!-- نموذج بيانات العميل لإرسال الطلب للباك إند -->
+            <form id="checkout-form" class="checkout-form">
+                <h4>بيانات التوصيل</h4>
+                <input type="text" id="customer-name" placeholder="الاسم بالكامل" required>
+                <input type="tel" id="customer-phone" placeholder="رقم الموبايل" required>
+                <input type="text" id="customer-address" placeholder="العنوان بالتفصيل" required>
+                <button type="submit" class="submit-order-btn">تأكيد الطلب الآن</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
